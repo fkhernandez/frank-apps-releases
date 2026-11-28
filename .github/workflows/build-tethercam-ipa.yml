@@ -2,7 +2,7 @@ name: Build Tethercam iPhone test IPA
 
 on:
   push:
-    branches: ['tethercam/ios-0.1.20']
+    branches: ['tethercam/ios-0.1.21']
   workflow_dispatch:
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
         run: |
           xcodebuild -project Tethercam.xcodeproj -scheme Tethercam -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath build \
-            MARKETING_VERSION=0.1.20 CURRENT_PROJECT_VERSION=30 \
+            MARKETING_VERSION=0.1.21 CURRENT_PROJECT_VERSION=31 \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Tethercam.app Payload/
@@ -45,15 +45,15 @@ jobs:
           codesign --force --sign - --entitlements adhoc.entitlements --timestamp=none Payload/Tethercam.app
           codesign --verify --strict Payload/Tethercam.app
           test "$(plutil -extract CFBundleIdentifier raw Payload/Tethercam.app/Info.plist)" = org.tethercam.app
-          test "$(plutil -extract CFBundleShortVersionString raw Payload/Tethercam.app/Info.plist)" = 0.1.20
-          test "$(plutil -extract CFBundleVersion raw Payload/Tethercam.app/Info.plist)" = 30
-          zip -qry Tethercam-0.1.20-30-unsigned.ipa Payload
-          shasum -a 256 Tethercam-0.1.20-30-unsigned.ipa > Tethercam-0.1.20-30-unsigned.ipa.sha256
+          test "$(plutil -extract CFBundleShortVersionString raw Payload/Tethercam.app/Info.plist)" = 0.1.21
+          test "$(plutil -extract CFBundleVersion raw Payload/Tethercam.app/Info.plist)" = 31
+          zip -qry Tethercam-0.1.21-31-unsigned.ipa Payload
+          shasum -a 256 Tethercam-0.1.21-31-unsigned.ipa > Tethercam-0.1.21-31-unsigned.ipa.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: tethercam-ios-0.1.20
+          name: tethercam-ios-0.1.21
           path: |
-            source/tethercam/ios/Tethercam-0.1.20-30-unsigned.ipa
-            source/tethercam/ios/Tethercam-0.1.20-30-unsigned.ipa.sha256
+            source/tethercam/ios/Tethercam-0.1.21-31-unsigned.ipa
+            source/tethercam/ios/Tethercam-0.1.21-31-unsigned.ipa.sha256
           if-no-files-found: error
           retention-days: 14

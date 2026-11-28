@@ -1,7 +1,5 @@
-# Tethercam iPhone test build
+# Tethercam iPhone 0.1.21 build 31
 
-Tethercam 0.1.20 (build 30) works with the v1 Windows receiver protocol. Download `Tethercam-0.1.20-30-unsigned.ipa` and import it into your iPhone signing app. Sign with the same account you used for the previous install.
+This iPhone build includes USB backpressure recovery, reconnect and encoder lifecycle fixes, and fewer capture restarts during source changes. The bundle identifier is `org.tethercam.app`.
 
-This test build adds a full-frame landscape preview, visible lens controls, and inline color temperature with Auto white balance. The macOS build and simulator unit tests passed. The redesigned interface still needs a physical iPhone check.
-
-Tethercam is GPL-3.0 software by duhbinci and the Tethercam contributors. `tethercam-source.zip` holds the corresponding source and license. This IPA came from [the macOS workflow](https://github.com/fkhernandez/frank-apps-releases/actions/runs/46097577963).
+`tethercam-source.zip` is the exact GPL-3.0 source snapshot for commit `a2f4e230f74f556e464c65df921f4dbe25102097`. The macOS workflow checks the archive hash, runs XCTest, and produces an ad-hoc-signed IPA for a sideloading app to re-sign.

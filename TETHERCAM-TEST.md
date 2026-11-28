@@ -1,5 +1,5 @@
-# Tethercam iPhone 0.1.21 build 31
+# Tethercam iPhone 0.1.22 build 32
 
-This iPhone build includes USB backpressure recovery, reconnect and encoder lifecycle fixes, and fewer capture restarts during source changes. The bundle identifier is `org.tethercam.app`.
+Restores the normal VideoToolbox rate control for 4K60 and retains the USB recovery, reconnect, encoder lifecycle, and camera restart fixes.
 
-`tethercam-source.zip` is the exact GPL-3.0 source snapshot for commit `a2f4e230f74f556e464c65df921f4dbe25102097`. The macOS workflow checks the archive hash, runs XCTest, and produces an ad-hoc-signed IPA for a sideloading app to re-sign.
+The exact GPL-3.0 source is `tethercam-source.zip`, commit `825e1e89a844572bd02c3d17d852fa678f91bb3d`. The macOS workflow runs XCTest and verifies the ad-hoc-signed IPA for sideloading.

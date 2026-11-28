@@ -1,0 +1,59 @@
+name: Build Tethercam iPhone test IPA
+
+on:
+  push:
+    branches: ['tethercam/ios-0.1.20']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the source snapshot
+        run: |
+          shasum -a 256 -c tethercam-source.zip.sha256
+          unzip -q tethercam-source.zip -d source
+      - name: Generate the Xcode project
+        working-directory: source/tethercam/ios
+        run: |
+          brew install xcodegen
+          xcodegen
+      - name: Run iOS unit tests
+        working-directory: source/tethercam/ios
+        run: |
+          simulator=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for devices in json.load(sys.stdin)["devices"].values() for d in devices if d["name"].startswith("iPhone")))')
+          xcodebuild -project Tethercam.xcodeproj -scheme Tethercam \
+            -destination "platform=iOS Simulator,id=$simulator" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+      - name: Build and package the iPhone app
+        working-directory: source/tethercam/ios
+        run: |
+          xcodebuild -project Tethercam.xcodeproj -scheme Tethercam -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION=0.1.20 CURRENT_PROJECT_VERSION=30 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Tethercam.app Payload/
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+            '<plist version="1.0"><dict/></plist>' > adhoc.entitlements
+          codesign --force --sign - --entitlements adhoc.entitlements --timestamp=none Payload/Tethercam.app
+          codesign --verify --strict Payload/Tethercam.app
+          test "$(plutil -extract CFBundleIdentifier raw Payload/Tethercam.app/Info.plist)" = org.tethercam.app
+          test "$(plutil -extract CFBundleShortVersionString raw Payload/Tethercam.app/Info.plist)" = 0.1.20
+          test "$(plutil -extract CFBundleVersion raw Payload/Tethercam.app/Info.plist)" = 30
+          zip -qry Tethercam-0.1.20-30-unsigned.ipa Payload
+          shasum -a 256 Tethercam-0.1.20-30-unsigned.ipa > Tethercam-0.1.20-30-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tethercam-ios-0.1.20
+          path: |
+            source/tethercam/ios/Tethercam-0.1.20-30-unsigned.ipa
+            source/tethercam/ios/Tethercam-0.1.20-30-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
